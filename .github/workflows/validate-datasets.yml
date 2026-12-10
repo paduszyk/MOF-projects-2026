@@ -44,7 +44,10 @@ jobs:
                   continue
               try:
                   with path.open(encoding="utf-8-sig", newline="") as stream:
-                      reader = csv.reader(stream, strict=True)
+                      first_line = stream.readline()
+                      stream.seek(0)
+                      delimiter = ";" if ";" in first_line and "," not in first_line else ","
+                      reader = csv.reader(stream, delimiter=delimiter, strict=True)
                       header = next(reader, None)
                       if header is None or len(header) != 2 or set(header) != {"smiles", "y"}:
                           errors.append(
